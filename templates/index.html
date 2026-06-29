@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPI Engine - Deep Packet Inspection System</title>
+    <!-- Google Fonts: Outfit & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="glow-sphere-1"></div>
+    <div class="glow-sphere-2"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="title-meta">
+                    <h1>DPI ENGINE</h1>
+                    <span class="subtitle">Deep Packet Inspection & Flow Control System</span>
+                </div>
+            </div>
+            <div class="status-badge">
+                <span class="indicator pulse"></span>
+                <span class="status-text">SYSTEM ONLINE</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- COLUMN 1: CONTROLS & RULES -->
+            <div class="col-side">
+                
+                <!-- PCAP SELECTOR & ACTIONS -->
+                <div class="glass-card panel-controls">
+                    <h2 class="panel-title"><i class="fa-solid fa-file-invoice"></i> Capture Source</h2>
+                    
+                    <div class="form-group">
+                        <label for="pcap-select">Select PCAP File</label>
+                        <div class="select-wrapper">
+                            <select id="pcap-select">
+                                <option value="" disabled selected>Select a file...</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="btn-run" class="btn btn-primary"><i class="fa-solid fa-play"></i> Run Inspection</button>
+                        <button id="btn-regenerate" class="btn btn-secondary"><i class="fa-solid fa-rotate"></i> Regen Mock PCAP</button>
+                    </div>
+
+                    <div class="divider"><span>OR</span></div>
+
+                    <!-- UPLOAD ZONE -->
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="pcap-file-input" accept=".pcap" style="display: none;">
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <p class="upload-text">Drag & drop PCAP file or <span>browse</span></p>
+                        <p class="upload-subtext">Max size: 50MB (.pcap only)</p>
+                    </div>
+                </div>
+
+                <!-- RULES MANAGEMENT -->
+                <div class="glass-card panel-rules">
+                    <h2 class="panel-title"><i class="fa-solid fa-ban"></i> Flow Blocking Rules</h2>
+                    
+                    <div class="rule-inputs">
+                        <div class="rule-input-row">
+                            <select id="rule-type">
+                                <option value="ip">Source IP</option>
+                                <option value="app">App Category</option>
+                                <option value="domain">Domain Name</option>
+                            </select>
+                            <input type="text" id="rule-value" placeholder="e.g. 192.168.1.50">
+                            <button id="btn-add-rule" class="btn btn-add"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="tab-ip">IPs</button>
+                        <button class="tab-btn" data-tab="tab-app">Apps</button>
+                        <button class="tab-btn" data-tab="tab-domain">Domains</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-ip">
+                        <ul class="rule-list" id="list-blocked-ips">
+                            <li class="empty-list">No blocked IPs</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tab-content" id="tab-app">
+                        <ul class="rule-list" id="list-blocked-apps">
+                            <li class="empty-list">No blocked apps</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-content" id="tab-domain">
+                        <ul class="rule-list" id="list-blocked-domains">
+                            <li class="empty-list">No blocked domains</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: ANALYTICS & VISUALIZATIONS -->
+            <div class="col-main">
+                
+                <!-- TOP OVERVIEW CARDS -->
+                <div class="stats-row">
+                    <div class="glass-card stat-card glow-cyan">
+                        <div class="stat-icon"><i class="fa-solid fa-network-wired"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Total Packets</span>
+                            <span class="stat-value" id="stat-total-packets">0</span>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-blue">
+                        <div class="stat-icon"><i class="fa-solid fa-database"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Total Volume</span>
+                            <span class="stat-value" id="stat-total-bytes">0 B</span>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-green">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Forwarded Packets</span>
+                            <span class="stat-value" id="stat-forwarded">0</span>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-red">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Blocked / Dropped</span>
+                            <span class="stat-value" id="stat-dropped">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICS CHARTS -->
+                <div class="charts-row">
+                    <div class="glass-card chart-card">
+                        <h3 class="chart-title"><i class="fa-solid fa-chart-pie"></i> Application Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-apps"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card chart-card">
+                        <h3 class="chart-title"><i class="fa-solid fa-chart-bar"></i> Protocol Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-protocols"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PACKET LOG & INSPECTOR TABLE -->
+                <div class="glass-card log-panel">
+                    <div class="log-header">
+                        <h2 class="panel-title"><i class="fa-solid fa-list-check"></i> Live Packet Inspector</h2>
+                        <div class="log-actions">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="log-search" placeholder="Search by IP, Port, Host...">
+                            </div>
+                            <select id="filter-status">
+                                <option value="all">All Traffic</option>
+                                <option value="FORWARDED">Forwarded Only</option>
+                                <option value="BLOCKED">Blocked Only</option>
+                            </select>
+                            <button id="btn-download" class="btn btn-download disabled" disabled><i class="fa-solid fa-circle-down"></i> Download Filtered PCAP</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="packet-table" id="packet-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Time</th>
+                                    <th>Source IP</th>
+                                    <th>Destination IP</th>
+                                    <th>Proto</th>
+                                    <th>Src Port</th>
+                                    <th>Dst Port</th>
+                                    <th>App</th>
+                                    <th>SNI / Host</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="packet-table-body">
+                                <tr>
+                                    <td colspan="10" class="table-placeholder">
+                                        <i class="fa-solid fa-chart-line placeholder-icon"></i>
+                                        <p>Select a PCAP file and run analysis to populate data</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <div class="pagination" id="log-pagination">
+                        <button class="pag-btn" id="pag-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
+                        <span class="pag-info" id="pag-info">Page 0 of 0</span>
+                        <button class="pag-btn" id="pag-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PACKET DETAIL MODAL -->
+    <div class="modal" id="packet-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-microscope"></i> Detailed Packet Decode (Packet #<span id="modal-pkt-id">0</span>)</h2>
+                <button class="modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <!-- Layer info -->
+                    <div class="layer-info">
+                        <div class="layer-card">
+                            <div class="layer-title">[Layer 2] Ethernet Header</div>
+                            <div class="layer-details">
+                                <div class="detail-row"><span>Source MAC:</span><strong id="m-eth-src">-</strong></div>
+                                <div class="detail-row"><span>Destination MAC:</span><strong id="m-eth-dst">-</strong></div>
+                                <div class="detail-row"><span>EtherType:</span><strong id="m-eth-type">-</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-title">[Layer 3] IPv4 Header</div>
+                            <div class="layer-details">
+                                <div class="detail-row"><span>Source IP:</span><strong id="m-ip-src">-</strong></div>
+                                <div class="detail-row"><span>Destination IP:</span><strong id="m-ip-dst">-</strong></div>
+                                <div class="detail-row"><span>Protocol:</span><strong id="m-ip-proto">-</strong></div>
+                                <div class="detail-row"><span>Time to Live (TTL):</span><strong id="m-ip-ttl">-</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-title">[Layer 4] Transport Layer (<span id="m-trans-type">TCP</span>)</div>
+                            <div class="layer-details">
+                                <div class="detail-row"><span>Source Port:</span><strong id="m-trans-sport">-</strong></div>
+                                <div class="detail-row"><span>Destination Port:</span><strong id="m-trans-dport">-</strong></div>
+                                <div class="detail-row" id="row-tcp-flags"><span>TCP Flags:</span><strong id="m-tcp-flags">-</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-title">[Layer 7] Deep Inspection</div>
+                            <div class="layer-details">
+                                <div class="detail-row"><span>Classified App:</span><strong id="m-dpi-app" class="badge-app">-</strong></div>
+                                <div class="detail-row"><span>Extracted SNI/Host:</span><strong id="m-dpi-sni" class="code-font">-</strong></div>
+                                <div class="detail-row"><span>Inspection Action:</span><strong id="m-dpi-status" class="status-pill">-</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hex/ASCII viewer -->
+                    <div class="payload-viewer">
+                        <div class="viewer-title"><i class="fa-solid fa-code"></i> Payload Inspection (<span id="m-payload-len">0</span> bytes)</div>
+                        <div class="hex-dump-container">
+                            <div class="hex-header">Hexadecimal View (First 64 bytes)</div>
+                            <pre class="hex-dump" id="m-hex-dump">No payload data</pre>
+                            
+                            <div class="hex-header" style="margin-top: 15px;">ASCII Representation</div>
+                            <pre class="ascii-dump" id="m-ascii-dump">No payload data</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

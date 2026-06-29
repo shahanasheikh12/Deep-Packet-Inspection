@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C++ Build outputs and binaries
+build/
+bin/
+obj/
+*.exe
+*.o
+*.obj
+*.dll
+*.dylib
+*.so
+dpi_engine
+packet_analyzer
+
+# Environment/system files
+.DS_Store
+Thumbs.db
+
+# Test/Temporary outputs
+output.pcap
+output_py.pcap
+scratch/
